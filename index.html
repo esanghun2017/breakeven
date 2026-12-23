@@ -39,6 +39,7 @@ h2{font-size:20px;line-height:25px;letter-spacing:-.02em;margin:30px 0 10px}
 .trk{height:8px;border-radius:4px;background:#E5E5EA;overflow:hidden}.trk i{display:block;height:100%;background:var(--tint);border-radius:4px}
 .three{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--sep)}
 .three b{display:block;font-size:16px;line-height:21px}
+.g{display:block;width:100%;max-width:420px;height:auto;margin:14px auto 0}.g text{font-size:12px;fill:var(--muted)}.g .d{fill:var(--ink);font-weight:600}
 .warn{font-size:12px;color:var(--muted);margin-top:10px}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th{text-align:left;font-weight:700;color:#3A3A3C;border-bottom:2px solid var(--tint);padding:4px 6px 8px}
@@ -62,10 +63,11 @@ td{padding:10px 6px;border-top:1px solid var(--sep);vertical-align:top}tbody tr:
 <div class="box how">
 <p><b>50% chance by:</b> the middle of the past cases. Half of them had risen enough by then, and half took longer.</p>
 <p><b>80% chance by:</b> 8 of 10 past cases had risen enough by then. This is the safer number to plan with.</p>
+<p><b>Graph:</b> the chance of being back at cost as time passes. The dots mark the 50% and 80% dates, and the shaded part is the first year.</p>
 <p><b>Method:</b> up to 20 years of prices, read two ways: every day, and only days about as far below the peak as now. The worse result is shown. Dividends are left out and the exchange rate is assumed unchanged.</p>
 <p><b>List rule:</b> a holding joins when its return is below 0% at the Friday close, and leaves when it is back at 0% or higher.</p>
 </div>
-<p class="s" style="text-align:center;margin:24px 0 0">Break-Even Watch · Version 1.0.3 · Dec 22, 2026</p>
+<p class="s" style="text-align:center;margin:24px 0 0">Break-Even Watch · Version 1.1.0 · Dec 22, 2026</p>
 </div>
 <script>
 {
@@ -78,6 +80,19 @@ const mo=m=>{if(m==null)return 'No data';if(m<1)return 'Under 1 mo';const n=Math
 const by=(s,m)=>{if(m==null)return '';const d=P(s);d.setDate(1);d.setMonth(d.getMonth()+Math.max(1,Math.floor(m+.5)));return `${M[d.getMonth()]} ${d.getFullYear()}`};
 const pc=x=>(x>0?'+':'')+x.toFixed(1)+'%';
 const tbl=(h,b)=>`<table><thead><tr>${h}</tr></thead><tbody>${b}</tbody></table>`;
+// Chance of break-even over time. Dots mark the 50% and 80% dates; the shaded band is the first year.
+const graph=(e,s)=>{
+ if(!e.curve)return '';
+ const N=e.curve.length-1,X=m=>36+m*286/N,Y=p=>150-p*1.38,q=e.curve.map((p,m)=>[m,p]);
+ const dots=[[e.m50,50],[e.m80,80]].filter(p=>p[0]!=null&&p[0]<=N);
+ const pts=q.concat(dots).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ let g=`<rect x="${X(0)}" y="${Y(100)}" width="${X(12)-X(0)}" height="138" fill="#E8F1FD"/>`;
+ for(const p of [0,50,80,100])g+=`<path d="M36 ${Y(p)}H322" stroke="${p%100?'#B4B4BC':'#E2E2E8'}"${p%100?' stroke-dasharray="4 4"':''}/><text x="30" y="${Y(p)+4}" text-anchor="end">${p}%</text>`;
+ for(let i=0;i<=5;i++)g+=`<text x="${X(i*N/5)}" y="170" text-anchor="middle">${i?i*N/60+' yr':'Now'}</text>`;
+ g+=`<path d="${pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="#0A66D8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+ for(const [m,p] of dots){const end=X(m)>245;g+=`<circle cx="${X(m)}" cy="${Y(p)}" r="6" fill="#0A66D8" stroke="#fff" stroke-width="2"/><text class="d" x="${X(m)+(end?6:11)}" y="${Y(p)+19}" text-anchor="${end?'end':'start'}">${by(s,m)}</text>`}
+ return `<svg class="g" viewBox="0 0 340 176" role="img" aria-label="Chance of break-even over time: ${e.p12}% in 1 year, 50% by ${by(s,e.m50)||'unknown'}, 80% by ${by(s,e.m80)||'unknown'}">${g}</svg>`;
+};
 const draw=d=>{
  $('when').textContent=`As of ${day(d.asOf)}\nNext update ${day(d.next)}, after the close`;
  const L=d.list,g=d.log[0],w=L.filter(e=>e.m80!=null).sort((a,b)=>b.m80-a.m80)[0];
@@ -91,8 +106,8 @@ const draw=d=>{
  <div class="trk" role="img" aria-label="${(100+e.ret).toFixed(0)}% of cost"><i style="width:${Math.max(0,100+e.ret)}%"></i></div>
  <div class="s" style="margin-top:4px">Now at ${(100+e.ret).toFixed(0)}% of cost</div>
  <div class="three"><div><span class="k">Odds in 1 year</span><b>${e.p12==null?'–':e.p12+'%'}</b></div>
- <div><span class="k">50% chance by</span><b>${mo(e.m50)}</b><span class="s">${by(d.asOf,e.m50)}</span></div>
- <div><span class="k">80% chance by</span><b>${mo(e.m80)}</b><span class="s">${by(d.asOf,e.m80)}</span></div></div>
+ <div><span class="k">50% chance by</span><b>${mo(e.m50)}</b></div>
+ <div><span class="k">80% chance by</span><b>${mo(e.m80)}</b></div></div>${graph(e,d.asOf)}
  ${e.m80==null?'<div class="warn">Not enough price history to estimate the time.</div>':e.cases<=6?`<div class="warn">Rough estimate: only ${+e.cases} similar drop${e.cases==1?"":"s"} in the past.</div>`:''}</div>`}).join('')||'<div class="box">No holdings are below cost.</div>';
  $('near').innerHTML=d.near.length?tbl('<th>Holding</th><th class="n">Return</th>',d.near.map(e=>`<tr><td><b>${E(e.t)}</b><div class="s">${E(e.name)}</div></td><td class="n ok"><b>${pc(e.ret)}</b></td></tr>`).join('')):'No holdings with a return between 0% and 5%.';
  const j=a=>a&&a.length?E(a.join(', ')):'–';

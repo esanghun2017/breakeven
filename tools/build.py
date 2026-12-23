@@ -28,6 +28,15 @@ def km(t, ev, q):
             return x / 21
     return None
 
+def km_curve(t, ev, months):
+    """Share that had risen enough by the end of each month 0..months, in percent."""
+    s, out, u, k = 1.0, [], np.unique(t[ev]), 0
+    for m in range(months + 1):
+        while k < len(u) and u[k] <= m * 21:
+            x = u[k]; s *= 1 - ((t == x) & ev).sum() / (t >= x).sum(); k += 1
+        out.append(100 * (1 - s))
+    return np.array(out)
+
 def estimate(p, g):
     """Worse of two readings: every day in the history, and days about as far below the peak as now."""
     n = len(p); t = np.empty(n, int); ev = np.zeros(n, bool)
@@ -48,7 +57,10 @@ def estimate(p, g):
     for m in groups:
         m = m & (idx < n - 252)
         if m.sum() >= 100: p12.append((ev[m] & (t[m] <= 252)).mean())
-    return dict(m50=worst(.5), m80=worst(.8), p12=round(100 * min(p12)) if p12 else None,
+    m80 = worst(.8)
+    span = 60 if m80 is not None and m80 <= 60 else 120
+    curve = np.min([km_curve(t[m], ev[m], span) for m in groups], axis=0)
+    return dict(curve=[round(float(x), 1) for x in curve], m50=worst(.5), m80=m80, p12=round(100 * min(p12)) if p12 else None,
                 dd=round(100 * cur, 1), cases=cases, years=round(n / 252, 1))
 
 rows = []
@@ -69,7 +81,7 @@ for t, name, mv, inv in rows:
              since=old[t]['since'] if t in old else today, last=before.get(t))
     p = series(t)
     if p is not None and len(p) >= 750: e.update(estimate(p, inv / mv))
-    else: e.update(m50=None, m80=None, p12=None, dd=None, cases=0, years=0)
+    else: e.update(curve=None, m50=None, m80=None, p12=None, dd=None, cases=0, years=0)
     lst.append(e)
 lst.sort(key=lambda e: e['ret'])
 now = {e['t'] for e in lst}
@@ -82,6 +94,6 @@ if P:
 nxt = D + timedelta((4 - D.weekday()) % 7 or 7)
 near = sorted([dict(t=t, name=n, ret=returns[t]) for t, n, *_ in rows if 0 <= returns[t] < 5 and t not in now], key=lambda x: x['ret'])
 json.dump(dict(asOf=today, next=nxt.isoformat(), total=len(rows), list=lst, near=near, returns=returns, log=log[:52]),
-          open(out, 'w'), ensure_ascii=False, indent=1)
+          open(out, 'w'), ensure_ascii=False)
 for e in lst: print(e['t'], e['ret'], e['need'], e['p12'], e['m50'], e['m80'], e['cases'])
 print('near', near); print('log', log[:1])
