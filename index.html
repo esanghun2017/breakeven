@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no">
+<title>Break-Even Watch</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Break-Even">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F2F2F7">
+<meta name="robots" content="noindex, nofollow">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="claude:search" content="Break-even tracker refreshed every Friday after the market close. Lists only the holdings now below purchase cost, with the gain needed and the estimated time to break even. Light grey page with raised white boxes. Also known as a recovery-time watchlist or 본전 대기표.">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#1C1C1E;--bg:#F2F2F7;--muted:#6E6E73;--ok:#248A3D;--bad:#D92D20;--tint:#0A66D8;--sep:rgba(60,60,67,.12)}
+*{box-sizing:border-box;min-width:0}
+html,body{touch-action:pan-x pan-y}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Heebo",-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1000px;margin:0 auto;padding:28px 16px 48px}
+h1{font-size:30px;line-height:36px;letter-spacing:-.025em;margin:0}
+h2{font-size:20px;line-height:25px;letter-spacing:-.02em;margin:30px 0 10px}
+.sub{white-space:pre-line;color:var(--muted);font-size:13px;margin:6px 0 18px}
+.box{background:linear-gradient(180deg,#fff,#F7F7FA);border-radius:16px;padding:16px;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 6px 14px rgba(0,0,0,.10),0 2px 4px rgba(0,0,0,.06)}
+.top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.k{font-size:12px;color:var(--muted);font-weight:500}
+.v{font-size:26px;line-height:32px;font-weight:700;letter-spacing:-.025em}
+.s{font-size:12px;color:var(--muted)}
+.bad{color:var(--bad)}.ok{color:var(--ok)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.hd b{font-size:18px;line-height:22px}.hd .r{font-size:20px;line-height:24px;font-weight:700;white-space:nowrap}
+.hd .rt{text-align:right;flex:none}
+.new{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--bad);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.need{display:flex;justify-content:space-between;font-size:13px;margin:12px 0 5px}
+.need b{font-weight:700}
+.trk{height:8px;border-radius:4px;background:#E5E5EA;overflow:hidden}.trk i{display:block;height:100%;background:var(--tint);border-radius:4px}
+.three{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--sep)}
+.three b{display:block;font-size:16px;line-height:21px}
+.warn{font-size:12px;color:var(--muted);margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:700;color:#3A3A3C;border-bottom:2px solid var(--tint);padding:4px 6px 8px}
+td{padding:10px 6px;border-top:1px solid var(--sep);vertical-align:top}tbody tr:first-child td{border-top:0}
+.n{text-align:right;white-space:nowrap}
+.how p{margin:0 0 8px;font-size:13px}.how p:last-child{margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Break-Even Watch</h1>
+<p class="sub" id="when">Loading</p>
+<div class="top" id="top"></div>
+<h2>Waiting to break even</h2>
+<div class="list" id="list"></div>
+<h2>Close to the line</h2>
+<div class="box" id="near"></div>
+<h2>History</h2>
+<div class="box" id="log"></div>
+<h2>How to read this</h2>
+<div class="box how">
+<p><b>50% chance by:</b> the middle of the past cases. Half of them had risen enough by then, and half took longer.</p>
+<p><b>80% chance by:</b> 8 of 10 past cases had risen enough by then. This is the safer number to plan with.</p>
+<p><b>Method:</b> up to 20 years of prices, read two ways: every day, and only days about as far below the peak as now. The worse result is shown. Dividends are left out and the exchange rate is assumed unchanged.</p>
+<p><b>List rule:</b> a holding joins when its return is below 0% at the Friday close, and leaves when it is back at 0% or higher.</p>
+</div>
+<p class="s" style="text-align:center;margin:24px 0 0">Break-Even Watch · Version 1.0.2 · Dec 22, 2026</p>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const M='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),W='Sun Mon Tue Wed Thu Fri Sat'.split(' ');
+const P=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const sh=s=>{const d=P(s);return `${M[d.getMonth()]} ${d.getDate()}`};
+const day=s=>`${W[P(s).getDay()]}, ${sh(s)}, ${P(s).getFullYear()}`;
+const mo=m=>{if(m==null)return 'No data';if(m<1)return 'Under 1 mo';const n=Math.floor(m+.5),y=Math.floor(n/12),r=n%12;return [y?y+' yr':'',r?r+' mo':''].filter(Boolean).join(' ')};
+const by=(s,m)=>{if(m==null)return '';const d=P(s);d.setDate(1);d.setMonth(d.getMonth()+Math.max(1,Math.floor(m+.5)));return `${M[d.getMonth()]} ${d.getFullYear()}`};
+const pc=x=>(x>0?'+':'')+x.toFixed(1)+'%';
+const tbl=(h,b)=>`<table><thead><tr>${h}</tr></thead><tbody>${b}</tbody></table>`;
+const draw=d=>{
+ $('when').textContent=`As of ${day(d.asOf)}\nNext update ${day(d.next)}, after the close`;
+ const L=d.list,g=d.log[0],w=L.filter(e=>e.m80!=null).sort((a,b)=>b.m80-a.m80)[0];
+ $('top').innerHTML=`<div class="box"><div class="k">Below cost</div><div class="v bad">${L.length}</div><div class="s">of ${+d.total} stocks</div></div>
+ <div class="box"><div class="k">Added</div><div class="v">${g?g.added.length:0}</div><div class="s">${g&&g.added.length?E(g.added.join(', ')):g?'None':'First record'}</div></div>
+ <div class="box"><div class="k">Recovered</div><div class="v ok">${g?g.recovered.length:0}</div><div class="s">${g&&g.recovered.length?E(g.recovered.join(', ')):g?'None':'First record'}</div></div>`;
+ $('list').innerHTML=L.map(e=>{const c=e.last==null?null:e.ret-e.last,isNew=g&&g.added.includes(e.t);
+ return `<div class="box"><div class="hd"><div><b>${E(e.t)}</b>${isNew?'<span class="new">NEW</span>':''}<div class="s">${E(e.name)}</div></div>
+ <div class="rt"><div class="r bad">${pc(e.ret)}</div><div class="s">${c==null?'Since '+sh(e.since):(c>=0?'+':'')+c.toFixed(1)+' pts vs last week'}</div></div></div>
+ <div class="need"><span>Gain needed</span><b>+${e.need.toFixed(1)}%</b></div>
+ <div class="trk" role="img" aria-label="${(100+e.ret).toFixed(0)}% of cost"><i style="width:${Math.max(0,100+e.ret)}%"></i></div>
+ <div class="s" style="margin-top:4px">Now at ${(100+e.ret).toFixed(0)}% of cost</div>
+ <div class="three"><div><span class="k">Odds in 1 year</span><b>${e.p12==null?'–':e.p12+'%'}</b></div>
+ <div><span class="k">50% chance by</span><b>${mo(e.m50)}</b><span class="s">${by(d.asOf,e.m50)}</span></div>
+ <div><span class="k">80% chance by</span><b>${mo(e.m80)}</b><span class="s">${by(d.asOf,e.m80)}</span></div></div>
+ ${e.m80==null?'<div class="warn">Not enough price history to estimate the time.</div>':e.cases<=6?`<div class="warn">Rough estimate: only ${+e.cases} similar drop${e.cases==1?"":"s"} in the past.</div>`:''}</div>`}).join('')||'<div class="box">No holdings are below cost.</div>';
+ $('near').innerHTML=d.near.length?tbl('<th>Holding</th><th class="n">Return</th>',d.near.map(e=>`<tr><td><b>${E(e.t)}</b><div class="s">${E(e.name)}</div></td><td class="n ok"><b>${pc(e.ret)}</b></td></tr>`).join('')):'No holdings with a return between 0% and 5%.';
+ const j=a=>a&&a.length?E(a.join(', ')):'–';
+ $('log').innerHTML=d.log.length?tbl('<th>Date</th><th>Added</th><th>Recovered</th><th>Sold</th>',d.log.map(x=>`<tr><td style="white-space:nowrap">${sh(x.d)+', '+P(x.d).getFullYear()}</td><td class="bad">${j(x.added)}</td><td class="ok">${j(x.recovered)}</td><td>${j(x.sold)}</td></tr>`).join('')):`Started ${sh(d.asOf)} with ${L.length} holdings. Changes are logged from the next Friday.`;
+};
+let shown=false;
+const load=()=>fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{draw(d);shown=true}).catch(()=>{if(!shown)$('when').textContent='Could not load the data. Please reopen the page.'});
+load();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+}
+</script>
+</body>
+</html>

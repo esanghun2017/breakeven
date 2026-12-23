@@ -1,0 +1,172 @@
+{
+ "asOf": "2026-12-22",
+ "next": "2026-12-25",
+ "total": 19,
+ "list": [
+  {
+   "t": "NVDA",
+   "name": "NVIDIA CORP.",
+   "ret": -36.02,
+   "need": 56.3,
+   "since": "2026-12-22",
+   "last": null,
+   "m50": 11.1,
+   "m80": 53.2,
+   "p12": 53,
+   "dd": -43.6,
+   "cases": 6,
+   "years": 20.0
+  },
+  {
+   "t": "JPM",
+   "name": "JPMORGAN CHASE & CO",
+   "ret": -11.4,
+   "need": 12.9,
+   "since": "2026-12-22",
+   "last": null,
+   "m50": 9.3,
+   "m80": 37.0,
+   "p12": 57,
+   "dd": -15.8,
+   "cases": 10,
+   "years": 20.0
+  },
+  {
+   "t": "GOOGL",
+   "name": "ALPHABET INC.",
+   "ret": -10.44,
+   "need": 11.7,
+   "since": "2026-12-22",
+   "last": null,
+   "m50": 3.1,
+   "m80": 10.5,
+   "p12": 83,
+   "dd": -28.0,
+   "cases": 6,
+   "years": 20.0
+  },
+  {
+   "t": "RY",
+   "name": "ROYAL BANK OF CANADA",
+   "ret": -8.89,
+   "need": 9.8,
+   "since": "2026-12-22",
+   "last": null,
+   "m50": 6.1,
+   "m80": 20.1,
+   "p12": 67,
+   "dd": -15.1,
+   "cases": 8,
+   "years": 19.9
+  },
+  {
+   "t": "TRI",
+   "name": "THOMSON REUTERS CORP.",
+   "ret": -8.08,
+   "need": 8.8,
+   "since": "2026-12-22",
+   "last": null,
+   "m50": 4.3,
+   "m80": 15.8,
+   "p12": 74,
+   "dd": -51.6,
+   "cases": 2,
+   "years": 19.9
+  },
+  {
+   "t": "CNQ",
+   "name": "CANADIAN NATURAL RESOURCES LTD",
+   "ret": -6.86,
+   "need": 7.4,
+   "since": "2026-12-22",
+   "last": null,
+   "m50": 3.8,
+   "m80": 37.4,
+   "p12": 57,
+   "dd": -16.1,
+   "cases": 9,
+   "years": 19.9
+  },
+  {
+   "t": "MSFT",
+   "name": "MICROSOFT CORP.",
+   "ret": -5.52,
+   "need": 5.8,
+   "since": "2026-12-22",
+   "last": null,
+   "m50": 2.8,
+   "m80": 12.5,
+   "p12": 76,
+   "dd": -17.4,
+   "cases": 10,
+   "years": 20.0
+  },
+  {
+   "t": "JNJ",
+   "name": "JOHNSON & JOHNSON",
+   "ret": -4.28,
+   "need": 4.5,
+   "since": "2026-12-22",
+   "last": null,
+   "m50": 3.1,
+   "m80": 9.5,
+   "p12": 85,
+   "dd": -11.0,
+   "cases": 17,
+   "years": 20.0
+  },
+  {
+   "t": "AEM",
+   "name": "AGNICO EAGLE MINES LTD",
+   "ret": -3.1,
+   "need": 3.2,
+   "since": "2026-12-22",
+   "last": null,
+   "m50": 0.4,
+   "m80": 2.5,
+   "p12": 93,
+   "dd": -30.4,
+   "cases": 5,
+   "years": 19.9
+  }
+ ],
+ "near": [
+  {
+   "t": "TSLA",
+   "name": "TESLA INC",
+   "ret": 0.12
+  },
+  {
+   "t": "CNR",
+   "name": "CANADIAN NATIONAL RAILWAY",
+   "ret": 1.99
+  },
+  {
+   "t": "ENB",
+   "name": "ENBRIDGE INC.",
+   "ret": 3.54
+  }
+ ],
+ "returns": {
+  "AEM": -3.1,
+  "AMZN": 9.35,
+  "ATRL": 11.22,
+  "CNQ": -6.86,
+  "CNR": 1.99,
+  "COST": 15.17,
+  "ENB": 3.54,
+  "GOOGL": -10.44,
+  "JNJ": -4.28,
+  "JPM": -11.4,
+  "LIN": 11.8,
+  "LLY": 19.66,
+  "MSFT": -5.52,
+  "NVDA": -36.02,
+  "RY": -8.89,
+  "TRI": -8.08,
+  "TSLA": 0.12,
+  "V": 22.03,
+  "WPM": 36.24
+ },
+ "log": []
+}
