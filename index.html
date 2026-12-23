@@ -39,7 +39,6 @@ h2{font-size:20px;line-height:25px;letter-spacing:-.02em;margin:30px 0 10px}
 .trk{height:8px;border-radius:4px;background:#E5E5EA;overflow:hidden}.trk i{display:block;height:100%;background:var(--tint);border-radius:4px}
 .three{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--sep)}
 .three b{display:block;font-size:16px;line-height:21px}
-.rk{margin-top:12px;padding-top:8px;border-top:1px solid var(--sep);font-size:13px}.rk div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}.rk span{color:var(--muted)}
 .g{display:block;width:100%;max-width:420px;height:auto;margin:14px auto 0}.g text{font-size:12px;fill:var(--muted)}.g .d{fill:var(--ink);font-weight:600}
 .warn{font-size:12px;color:var(--muted);margin-top:10px}
 table{width:100%;border-collapse:collapse;font-size:13px}
@@ -65,12 +64,13 @@ td{padding:10px 6px;border-top:1px solid var(--sep);vertical-align:top}tbody tr:
 <p><b>50% chance by:</b> the middle of the past cases. Half of them had risen enough by then, and half took longer.</p>
 <p><b>80% chance by:</b> 8 of 10 past cases had risen enough by then. This is the safer number to plan with.</p>
 <p><b>Graph:</b> the chance of being back at cost as time passes. The dots mark the 50% and 80% dates, and the shaded part is the first year.</p>
-<p><b>Further drop:</b> how far the price fell below its level within the next year, on days in the past when it was about as far below its peak as now (all days are used if there were fewer than 3 such drops). Typical is the middle case. In the bad case, 1 time in 5 it fell this far or more.</p>
-<p><b>Dips below cost again:</b> how often the price closed below cost again within 3 months of first getting back to it. The odds above count reaching cost once, not staying there.</p>
+<p><b>Further drop:</b> how far the price fell below its level within the next year, on days in the past when it was about as far below its peak as now (all days are used if there were fewer than 3 such drops). This is the middle case.</p>
+<p><b>Bad case:</b> 1 time in 5 the further drop was this large or larger.</p>
+<p><b>Dips again:</b> how often the price closed below cost again within 3 months of first getting back to it. The odds above count reaching cost once, not staying there.</p>
 <p><b>Method:</b> up to 20 years of prices, read two ways: every day, and only days about as far below the peak as now. The worse result is shown. Dividends are left out and the exchange rate is assumed unchanged.</p>
 <p><b>List rule:</b> a holding joins when its return is below 0% at the Friday close, and leaves when it is back at 0% or higher.</p>
 </div>
-<p class="s" style="text-align:center;margin:24px 0 0">Break-Even Watch · Version 1.2.0 · Dec 22, 2026</p>
+<p class="s" style="text-align:center;margin:24px 0 0">Break-Even Watch · Version 1.2.1 · Dec 22, 2026</p>
 </div>
 <script>
 {
@@ -96,7 +96,7 @@ const graph=(e,s)=>{
  for(const [m,p] of dots){const end=X(m)>245;g+=`<circle cx="${X(m)}" cy="${Y(p)}" r="6" fill="#0A66D8" stroke="#fff" stroke-width="2"/><text class="d" x="${X(m)+(end?6:11)}" y="${Y(p)+19}" text-anchor="${end?'end':'start'}">${by(s,m)}</text>`}
  return `<svg class="g" viewBox="0 0 340 176" role="img" aria-label="Chance of break-even over time: ${e.p12}% in 1 year, 50% by ${by(s,e.m50)||'unknown'}, 80% by ${by(s,e.m80)||'unknown'}">${g}</svg>`;
 };
-const risk=e=>e.drop50==null?'':`<div class="rk"><div><span>Typical further drop</span><b class="bad">${+e.drop50}%</b></div><div><span>Bad-case further drop</span><b class="bad">${+e.drop20}%</b></div>${e.redip==null?'':`<div><span>Dips below cost again after recovery</span><b>${+e.redip}%</b></div>`}</div>`;
+const risk=e=>e.drop50==null?'':`<div class="three"><div><span class="k">Further drop</span><b class="bad">${+e.drop50}%</b></div><div><span class="k">Bad case</span><b class="bad">${+e.drop20}%</b></div><div><span class="k">Dips again</span><b>${e.redip==null?'–':+e.redip+'%'}</b></div></div>`;
 const draw=d=>{
  $('when').textContent=`As of ${day(d.asOf)}\nNext update ${day(d.next)}, after the close`;
  const L=d.list,g=d.log[0],w=L.filter(e=>e.m80!=null).sort((a,b)=>b.m80-a.m80)[0];
