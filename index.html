@@ -12,7 +12,7 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="apple-touch-icon" href="icon-v2-180.png">
 <link rel="icon" type="image/png" href="icon-v2-192.png">
-<meta name="claude:search" content="Break-even tracker refreshed every Friday after the market close. Lists only the holdings now below purchase cost, with the gain needed and the estimated time to break even. Light grey page with raised white boxes. Also known as a recovery-time watchlist or 본전 대기표.">
+<meta name="claude:search" content="Break-even tracker refreshed every trading day after the market close. Lists only the holdings now below purchase cost, with the gain needed and the estimated time to break even. Light grey page with raised white boxes. Also known as a recovery-time watchlist or 본전 대기표.">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--ink:#1C1C1E;--bg:#F2F2F7;--muted:#6E6E73;--ok:#248A3D;--bad:#D92D20;--tint:#0A66D8;--sep:rgba(60,60,67,.12)}
@@ -68,9 +68,9 @@ td{padding:10px 6px;border-top:1px solid var(--sep);vertical-align:top}tbody tr:
 <p><b>Bad case:</b> 1 time in 5 the further drop was this large or larger.</p>
 <p><b>Dips again:</b> how often the price closed below cost again within 3 months of first getting back to it. The odds above count reaching cost once, not staying there.</p>
 <p><b>Method:</b> up to 20 years of prices, read two ways: every day, and only days about as far below the peak as now. The worse result is shown. Dividends are left out and the exchange rate is assumed unchanged.</p>
-<p><b>List rule:</b> a holding joins when its return is below 0% at the Friday close, and leaves when it is back at 0% or higher.</p>
+<p><b>List rule:</b> a holding joins when its return is below 0% at the day's close, and leaves when it is back at 0% or higher.</p>
 </div>
-<p class="s" style="text-align:center;margin:24px 0 0">Break-Even Watch · Version 1.2.1 · Dec 22, 2026</p>
+<p class="s" style="text-align:center;margin:24px 0 0">Break-Even Watch · Version 1.3.0 · Dec 22, 2026</p>
 </div>
 <script>
 {
@@ -99,13 +99,13 @@ const graph=(e,s)=>{
 const risk=e=>e.drop50==null?'':`<div class="three"><div><span class="k">Further drop</span><b class="bad">${+e.drop50}%</b></div><div><span class="k">Bad case</span><b class="bad">${+e.drop20}%</b></div><div><span class="k">Dips again</span><b>${e.redip==null?'–':+e.redip+'%'}</b></div></div>`;
 const draw=d=>{
  $('when').textContent=`As of ${day(d.asOf)}\nNext update ${day(d.next)}, after the close`;
- const L=d.list,g=d.log[0],w=L.filter(e=>e.m80!=null).sort((a,b)=>b.m80-a.m80)[0];
+ const L=d.list,g=d.asOf===d.start?null:d.today,w=L.filter(e=>e.m80!=null).sort((a,b)=>b.m80-a.m80)[0];
  $('top').innerHTML=`<div class="box"><div class="k">Below cost</div><div class="v bad">${L.length}</div><div class="s">of ${+d.total} stocks</div></div>
  <div class="box"><div class="k">Added</div><div class="v">${g?g.added.length:0}</div><div class="s">${g&&g.added.length?E(g.added.join(', ')):g?'None':'First record'}</div></div>
  <div class="box"><div class="k">Recovered</div><div class="v ok">${g?g.recovered.length:0}</div><div class="s">${g&&g.recovered.length?E(g.recovered.join(', ')):g?'None':'First record'}</div></div>`;
- $('list').innerHTML=L.map(e=>{const c=e.last==null?null:e.ret-e.last,isNew=g&&g.added.includes(e.t);
+ $('list').innerHTML=L.map(e=>{const c=e.last==null?null:e.ret-e.last,isNew=e.since>d.start&&P(d.asOf)-P(e.since)<7*864e5;
  return `<div class="box"><div class="hd"><div><b>${E(e.t)}</b>${isNew?'<span class="new">NEW</span>':''}<div class="s">${E(e.name)}</div></div>
- <div class="rt"><div class="r bad">${pc(e.ret)}</div><div class="s">${c==null?'Since '+sh(e.since):(c>=0?'+':'')+c.toFixed(1)+' pts vs last week'}</div></div></div>
+ <div class="rt"><div class="r bad">${pc(e.ret)}</div><div class="s">${c==null?'Since '+sh(e.since):(c>=0?'+':'')+c.toFixed(1)+' pts vs last update'}</div></div></div>
  <div class="need"><span>Gain needed</span><b>+${e.need.toFixed(1)}%</b></div>
  <div class="trk" role="img" aria-label="${(100+e.ret).toFixed(0)}% of cost"><i style="width:${Math.max(0,100+e.ret)}%"></i></div>
  <div class="s" style="margin-top:4px">Now at ${(100+e.ret).toFixed(0)}% of cost</div>
@@ -115,7 +115,7 @@ const draw=d=>{
  ${e.m80==null?'<div class="warn">Not enough price history to estimate the time.</div>':e.cases<=6?`<div class="warn">Rough estimate: only ${+e.cases} similar drop${e.cases==1?"":"s"} in the past.</div>`:''}</div>`}).join('')||'<div class="box">No holdings are below cost.</div>';
  $('near').innerHTML=d.near.length?tbl('<th>Holding</th><th class="n">Return</th>',d.near.map(e=>`<tr><td><b>${E(e.t)}</b><div class="s">${E(e.name)}</div></td><td class="n ok"><b>${pc(e.ret)}</b></td></tr>`).join('')):'No holdings with a return between 0% and 5%.';
  const j=a=>a&&a.length?E(a.join(', ')):'–';
- $('log').innerHTML=d.log.length?tbl('<th>Date</th><th>Added</th><th>Recovered</th><th>Sold</th>',d.log.map(x=>`<tr><td style="white-space:nowrap">${sh(x.d)+', '+P(x.d).getFullYear()}</td><td class="bad">${j(x.added)}</td><td class="ok">${j(x.recovered)}</td><td>${j(x.sold)}</td></tr>`).join('')):`Started ${sh(d.asOf)} with ${L.length} holdings. Changes are logged from the next Friday.`;
+ $('log').innerHTML=d.log.length?tbl('<th>Date</th><th>Added</th><th>Recovered</th><th>Sold</th>',d.log.map(x=>`<tr><td style="white-space:nowrap">${sh(x.d)+', '+P(x.d).getFullYear()}</td><td class="bad">${j(x.added)}</td><td class="ok">${j(x.recovered)}</td><td>${j(x.sold)}</td></tr>`).join('')):`Started ${sh(d.asOf)} with ${L.length} holdings. Changes will be listed here.`;
 };
 let shown=false;
 const load=()=>fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{draw(d);shown=true}).catch(()=>{if(!shown)$('when').textContent='Could not load the data. Please reopen the page.'});

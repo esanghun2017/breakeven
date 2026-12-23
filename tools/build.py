@@ -10,6 +10,20 @@ V = json.load(open(prices))['values']
 R = json.load(open(holds))['values']
 P = None if prev == '-' else json.load(open(prev))
 D = date.fromisoformat(today)
+
+def both_closed(d):
+    """Weekends and the holidays when New York and Toronto are both closed."""
+    if d.weekday() > 4: return True
+    y = d.year; a = y % 19; b, c = divmod(y, 100); e, f = divmod(b, 4); g = (8 * b + 13) // 25
+    h = (19 * a + b - e - g + 15) % 30; i, k = divmod(c, 4); l = (32 + 2 * f + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451; mo, da = divmod(h + l - 7 * m + 114, 31)
+    if d == date(y, mo, da + 1) - timedelta(2): return True                       # Good Friday
+    if d.weekday() == 0 and (d.month, (d.day - 1) // 7) in ((2, 2), (9, 0)): return True  # Presidents/Family Day, Labour Day
+    if (d.month, d.day) in ((1, 1), (12, 25)): return True
+    return d.weekday() == 0 and (d.month, d.day) in ((1, 2), (12, 26))            # observed when the day fell on Sunday
+
+if both_closed(D):
+    print('MARKETS CLOSED: nothing written'); sys.exit(3)
 num = lambda s: float(re.sub(r'[^0-9.\-]', '', s))
 
 def series(t):
@@ -78,29 +92,32 @@ for r in R[1:]:
     rows.append((r[0], r[2], mv, inv))
 assert rows, 'no holdings read'
 
-old = {x['t']: x for x in P['list']} if P else {}
-before = P['returns'] if P else {}
+# A second run on the same day compares with the day before, not with the first run.
+base = (P.get('base') if P['asOf'] == today else None) or dict(returns=P['returns'], since={x['t']: x['since'] for x in P['list']}) if P else None
+old = base['since'] if base else {}
+before = base['returns'] if base else {}
 lst, returns = [], {}
 for t, name, mv, inv in rows:
     ret = round(100 * (mv / inv - 1), 2); returns[t] = ret
     if mv >= inv: continue
     e = dict(t=t, name=name, ret=ret, need=round(100 * (inv / mv - 1), 1),
-             since=old[t]['since'] if t in old else today, last=before.get(t))
+             since=old[t] if t in old else today, last=before.get(t))
     p = series(t)
     if p is not None and len(p) >= 750: e.update(estimate(p, inv / mv))
     else: e.update(drop50=None, drop20=None, redip=None, curve=None, m50=None, m80=None, p12=None, dd=None, cases=0, years=0)
     lst.append(e)
 lst.sort(key=lambda e: e['ret'])
 now = {e['t'] for e in lst}
-log = P['log'] if P else []
-if P:
-    log = [x for x in log if x['d'] != today]
-    log.insert(0, dict(d=today, added=sorted(now - set(old)),
-        recovered=sorted(t for t in set(old) - now if t in returns),
-        sold=sorted(t for t in set(old) - now if t not in returns)))
-nxt = D + timedelta((4 - D.weekday()) % 7 or 7)
+chg = dict(d=today, added=sorted(now - set(old)) if P else [],
+           recovered=sorted(t for t in set(old) - now if t in returns),
+           sold=sorted(t for t in set(old) - now if t not in returns))
+log = [x for x in (P['log'] if P else []) if x['d'] != today]
+if chg['added'] or chg['recovered'] or chg['sold']: log.insert(0, chg)   # only days with a change are logged
+nxt = D + timedelta(1)
+while both_closed(nxt): nxt += timedelta(1)
 near = sorted([dict(t=t, name=n, ret=returns[t]) for t, n, *_ in rows if 0 <= returns[t] < 5 and t not in now], key=lambda x: x['ret'])
-json.dump(dict(asOf=today, next=nxt.isoformat(), total=len(rows), list=lst, near=near, returns=returns, log=log[:52]),
+json.dump(dict(asOf=today, next=nxt.isoformat(), total=len(rows), list=lst, near=near, returns=returns,
+               start=P.get('start', P['asOf']) if P else today, today=chg, base=base, log=log[:250]),
           open(out, 'w'), ensure_ascii=False)
 for e in lst: print(e['t'], e['ret'], e['need'], e['p12'], e['m50'], e['m80'], e['cases'])
-print('near', near); print('log', log[:1])
+print('near', near); print('today', chg, 'next', nxt)
