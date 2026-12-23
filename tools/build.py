@@ -57,10 +57,17 @@ def estimate(p, g):
     for m in groups:
         m = m & (idx < n - 252)
         if m.sum() >= 100: p12.append((ev[m] & (t[m] <= 252)).mean())
+    # Lowest close within a year of each day, against that day's price. Similar days only when there are enough separate drops.
+    low = np.array([p[i:i+253].min() / p[i] - 1 for i in range(n - 252)])
+    use = near[:n-252] if cases >= 3 and near[:n-252].sum() >= 100 else ok[:n-252]
+    # After first reaching the needed price, was there a close below it again within 63 trading days?
+    dip = [p[j+1:j+64].min() < p[i] * g for i in range(n) if ev[i] for j in [i + t[i]] if j + 63 < n]
+    extra = dict(drop50=round(100 * float(np.median(low[use]))), drop20=round(100 * float(np.quantile(low[use], .2))),
+                 redip=round(100 * float(np.mean(dip))) if len(dip) >= 100 else None)
     m80 = worst(.8)
     span = 60 if m80 is not None and m80 <= 60 else 120
     curve = np.min([km_curve(t[m], ev[m], span) for m in groups], axis=0)
-    return dict(curve=[round(float(x), 1) for x in curve], m50=worst(.5), m80=m80, p12=round(100 * min(p12)) if p12 else None,
+    return dict(**extra, curve=[round(float(x), 1) for x in curve], m50=worst(.5), m80=m80, p12=round(100 * min(p12)) if p12 else None,
                 dd=round(100 * cur, 1), cases=cases, years=round(n / 252, 1))
 
 rows = []
@@ -81,7 +88,7 @@ for t, name, mv, inv in rows:
              since=old[t]['since'] if t in old else today, last=before.get(t))
     p = series(t)
     if p is not None and len(p) >= 750: e.update(estimate(p, inv / mv))
-    else: e.update(curve=None, m50=None, m80=None, p12=None, dd=None, cases=0, years=0)
+    else: e.update(drop50=None, drop20=None, redip=None, curve=None, m50=None, m80=None, p12=None, dd=None, cases=0, years=0)
     lst.append(e)
 lst.sort(key=lambda e: e['ret'])
 now = {e['t'] for e in lst}
